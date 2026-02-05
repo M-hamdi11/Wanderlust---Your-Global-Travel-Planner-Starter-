@@ -244,6 +244,7 @@ function renderCountries(countriesList) {
     });
     globalCountryOptions.appendChild(option);
   });
+
 }
 
 
@@ -295,6 +296,7 @@ setTimeout(() => {
 
 
 explore.onclick = function () {
+
   // 1. إذا لم يتم اختيار أي شيء من القائمة أصلاً
   if (trigger.querySelector(".selected-text").textContent === "Select Country") {
       toastwarning("Please select a country first");
@@ -313,6 +315,11 @@ explore.onclick = function () {
 
 
 function renderCountryDashboard(country) {
+  countryHeader.classList.remove("hidden");
+  countrygrid.classList.remove("hidden");
+  local_time.classList.remove("hidden");
+  dashboard_country_extras.classList.remove("hidden");
+  map.classList.remove("hidden");
   showToast(`Exploring ${country.name.common}`);
 
   dashboard_country_info_section.innerHTML = `
@@ -400,6 +407,8 @@ function renderCountryDashboard(country) {
         </a>
       </div>
   `;
+   document.getElementById("dashboard-country-info").classList.remove("hidden");
+  document.querySelector(".country-info-placeholder").classList.add("hidden");
 
   startClock(country.timezones[0]);
 }
@@ -414,6 +423,7 @@ async function get_country_by_code(code) {
 
       if (res && res.length > 0) {
           selectedCountry = res[0];
+          updateCityToCapital();
       }
   } catch (err) {
       console.error("Error fetching country:", err);
@@ -575,6 +585,7 @@ function resetToDefault() {
   }
 
   map.innerHTML = "";
+  toastwarning("Selection cleared")
 
   
   trigger.innerHTML = `
@@ -1725,7 +1736,7 @@ function addToPlans(type, title, date, info) {
   showToast("Saved to My Plans!");
 
   plansContent.insertAdjacentHTML("beforeend", cardHTML);
-  
+
   const all_plans = document.getElementById("filter-all-count");
   all_plans.innerHTML = parseInt(all_plans.innerHTML) + 1;
   if (type === "holiday") {
@@ -2091,6 +2102,33 @@ function updateCounters() {
                   <i class="fa-solid fa-compass"></i> Start Exploring
                 </button>
               </div>
+    `;
+  }
+}
+/**
+ * دالة لتحديث قائمة المدن بالعاصمة الخاصة بالدولة المختارة
+ * تعتمد على المتغير العالمي selectedCountry
+ */
+function updateCityToCapital() {
+  const citySelect = document.getElementById("global-city");
+  
+  // التأكد من وجود العنصر في الصفحة أولاً
+  if (!citySelect) return;
+
+  // التحقق من أن هناك دولة مختارة وأنها تحتوي على حقل العاصمة (capital)
+  if (selectedCountry && selectedCountry.capital) {
+    const capital = selectedCountry.capital;
+
+    // تحديث محتوى السليكت ليحتوي على العاصمة فقط ويجعلها مختارة تلقائياً
+    citySelect.innerHTML = `
+      <option value="${capital}" selected>${capital}</option>
+    `;
+    
+    console.log(`City updated to capital: ${capital}`);
+  } else {
+    // في حالة عدم اختيار دولة أو عدم وجود عاصمة في البيانات
+    citySelect.innerHTML = `
+      <option value="" selected disabled>Select Country First</option>
     `;
   }
 }
